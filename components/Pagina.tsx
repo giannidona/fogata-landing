@@ -2,21 +2,23 @@ import { datos } from "@/lib/meta";
 import { IDIOMAS, legal, NOMBRE_IDIOMA, PRECIO, ruta, type Idioma } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
 import { Barra } from "./Barra";
-import { BotonIOS } from "./BotonIOS";
+import { Anotarse, BotonIOS, type Tienda } from "./BotonIOS";
 import { Catalogo } from "./Catalogo";
 import { Metodos } from "./Metodos";
 import { Pueblo } from "./Pueblo";
 
 export function Pagina({ lang }: { lang: Idioma }) {
   const t = TEXTOS[lang];
+  // Se decide al compilar: después de cargar RESEND_API_KEY hay que volver a publicar.
+  const tienda: Tienda = { ...t.tienda, abierta: !!process.env.RESEND_API_KEY, lang };
   const precio = new Intl.NumberFormat({ es: "es-AR", pt: "pt-BR" }[lang as string] ?? lang, { minimumFractionDigits: 2 }).format(PRECIO);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos(lang)).replace(/</g, "\\u003c") }} />
       <a className="saltar" href="#edificios">{t.saltar}</a>
-      <Barra lang={lang} t={{ nav: t.nav, idioma: t.idioma, tienda: t.tienda }} sugerencias={Object.fromEntries(IDIOMAS.map((l) => [l, TEXTOS[l].sugerencia]))} />
+      <Barra lang={lang} t={{ nav: t.nav, idioma: t.idioma, tienda }} sugerencias={Object.fromEntries(IDIOMAS.map((l) => [l, TEXTOS[l].sugerencia]))} />
       <main>
-        <Pueblo lang={lang} t={{ h1: t.h1, bajada: t.bajada, pista: t.pista, isla: t.isla, reloj: t.reloj, tienda: t.tienda, elige: t.elige, foco: t.foco, listo: t.listo, noche: t.noche, tarjetas: t.catalogo.tarjetas, rarezas: t.catalogo.rarezas }} />
+        <Pueblo lang={lang} t={{ h1: t.h1, bajada: t.bajada, pista: t.pista, isla: t.isla, reloj: t.reloj, tienda, elige: t.elige, foco: t.foco, listo: t.listo, noche: t.noche, tarjetas: t.catalogo.tarjetas, rarezas: t.catalogo.rarezas }} />
 
         <div className="papel">
           <section id="edificios" className="bloque">
@@ -39,7 +41,7 @@ export function Pagina({ lang }: { lang: Idioma }) {
             <div className="boleta">
               <p className="monto"><small>US$</small>{precio}<span>{t.precio.una}</span></p>
               <ul>{t.precio.no.map((x) => <li key={x}>{x}</li>)}</ul>
-              <BotonIOS t={t.tienda} />
+              <BotonIOS t={tienda} />
               <p className="nota">{t.precio.nota}</p>
             </div>
           </section>
@@ -57,7 +59,7 @@ export function Pagina({ lang }: { lang: Idioma }) {
           <div>
             <h2>{t.cierre.h}</h2>
             <p>{t.cierre.p}</p>
-            <BotonIOS t={t.tienda} />
+            <Anotarse t={tienda} />
           </div>
         </section>
       </main>

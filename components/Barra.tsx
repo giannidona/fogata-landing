@@ -3,12 +3,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IDIOMAS, NOMBRE_IDIOMA, ruta, type Idioma } from "@/lib/sitio";
 import type { Textos } from "@/lib/textos";
-import { BotonIOS } from "./BotonIOS";
+import { BotonIOS, type Tienda } from "./BotonIOS";
 
 const LARGO = 25 * 60;
 
 /** Barra de arriba. El reloj baja de 25:00 a 0:00 a medida que se lee la página. */
-export function Barra({ lang, t, sugerencias }: { lang: Idioma; t: Pick<Textos, "nav" | "idioma" | "tienda">; sugerencias: Record<string, string> }) {
+export function Barra({ lang, t, sugerencias }: { lang: Idioma; t: Pick<Textos, "nav" | "idioma"> & { tienda: Tienda }; sugerencias: Record<string, string> }) {
   const num = useRef<HTMLSpanElement>(null), aro = useRef<SVGCircleElement>(null), menu = useRef<HTMLDetailsElement>(null);
   const [otra, setOtra] = useState<Idioma | null>(null);
 

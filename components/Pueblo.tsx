@@ -5,9 +5,9 @@ import type { Escena, Pose } from "@/lib/escena";
 import { edificio, nombre } from "@/lib/catalogo";
 import type { Idioma } from "@/lib/sitio";
 import type { Textos } from "@/lib/textos";
-import { BotonIOS } from "./BotonIOS";
+import { BotonIOS, type Tienda } from "./BotonIOS";
 
-type T = Pick<Textos, "h1" | "bajada" | "pista" | "isla" | "reloj" | "tienda" | "elige" | "foco" | "listo" | "noche"> & { tarjetas: string[]; rarezas: string[] };
+type T = Pick<Textos, "h1" | "bajada" | "pista" | "isla" | "reloj" | "elige" | "foco" | "listo" | "noche"> & { tienda: Tienda; tarjetas: string[]; rarezas: string[] };
 /** Lo que puede salir al tocar "construir": mismo orden siempre, con una sorpresa en el medio. */
 const TURNO = ["fuente", "kiosco_musica", "torre_relojero", "granero", "casa_del_arbol", "observatorio"];
 const OPCIONES = [{ a: "cabana_troncos", t: 0 }, { a: "granero", t: 1 }, { a: "mercado", t: 3 }];
