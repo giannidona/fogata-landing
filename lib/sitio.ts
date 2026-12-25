@@ -1,5 +1,5 @@
 /** Datos del sitio que cambian con el lanzamiento. Se pueden pisar con variables de entorno en Vercel. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fogata.visto.studio").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.getfogata.com").replace(/\/$/, "");
 /** Pegar acá el link del App Store cuando la app esté publicada: todos los botones cambian solos. */
 export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL ?? "";
 export const PRECIO = 2.99;
