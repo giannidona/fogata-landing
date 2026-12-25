@@ -40,6 +40,7 @@ export function Pueblo({ lang, t }: { lang: Idioma; t: T }) {
   const esc = useRef<Escena | null>(null), manual = useRef(false), recalcular = useRef<() => void>(() => {});
   const [lista, setLista] = useState(false), [avance, setAvance] = useState(0), [hora, setHora] = useState(17), [elegida, setElegida] = useState(0);
   const [demo, setDemo] = useState<{ n: number; p: number | null }>({ n: 0, p: null });
+  const [sin3d, setSin3d] = useState(false);
   const [obraDe, setObraDe] = useState<string | null>(null);
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export function Pueblo({ lang, t }: { lang: Idioma; t: T }) {
         const x = await crearEscena(c, { quieta, movil: chico, alCielo, alListo: () => { if (!muerta) setLista(true); } });
         if (muerta) { x.destruir(); return; }
         e = esc.current = x; x.elegir(OPCIONES[0].a); medir();
-      } catch { /* Sin WebGL queda la imagen fija de la isla. */ }
+      } catch { if (!muerta) setSin3d(true); /* Sin WebGL queda la imagen fija de la isla. */ }
     };
     const idle = "requestIdleCallback" in window ? requestIdleCallback(arrancar, { timeout: 900 }) : setTimeout(arrancar, 300);
 
@@ -114,11 +115,15 @@ export function Pueblo({ lang, t }: { lang: Idioma; t: T }) {
   }, []);
 
   const construir = useCallback(async () => {
-    const e = esc.current; if (!e || demo.p !== null || demo.n >= TURNO.length) return;
+    const e = esc.current; if ((!e && !sin3d) || demo.p !== null || demo.n >= TURNO.length) return;
     const a = TURNO[demo.n]; setObraDe(a); setDemo({ n: demo.n, p: 0 });
-    const salio = await e.construir(a, 7, (p) => setDemo((d) => ({ ...d, p })));
+    const avanzar = (p: number) => setDemo((d) => ({ ...d, p }));
+    // Sin 3D la obra igual corre en el temporizador y muestra qué salió.
+    const salio = e ? await e.construir(a, 7, avanzar) : await new Promise<boolean>((fin) => {
+      const t0 = performance.now(), id = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / 7000); avanzar(p); if (p >= 1) { clearInterval(id); fin(true); } }, 60);
+    });
     setDemo((d) => ({ n: d.n + (salio ? 1 : 0), p: null }));
-  }, [demo]);
+  }, [demo, sin3d]);
 
   const armando = demo.p !== null, hecho = !armando && demo.n > 0 && obraDe ? edificio(obraDe) : null, lleno = demo.n >= TURNO.length;
   const hh = `${String(Math.floor(hora) % 24).padStart(2, "0")}:${String(Math.floor((hora % 1) * 60)).padStart(2, "0")}`;
@@ -158,7 +163,7 @@ export function Pueblo({ lang, t }: { lang: Idioma; t: T }) {
                   <Fases t={t.reloj} p={demo.p ?? 0} />
                 </>
               )}
-              {!lleno && <button type="button" className="boton boton-ancho" onClick={construir} disabled={armando || !lista}>{armando ? t.reloj.construyendo : hecho ? t.reloj.otra : t.reloj.boton}</button>}
+              {!lleno && <button type="button" className="boton boton-ancho" onClick={construir} disabled={armando || (!lista && !sin3d)}>{armando ? t.reloj.construyendo : hecho ? t.reloj.otra : t.reloj.boton}</button>}
             </div>
           </div>
         </div>
